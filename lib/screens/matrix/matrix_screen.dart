@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:mathiz/core/theme/app_text_styles.dart';
 import 'package:mathiz/core/constants/app_spacing.dart';
 
-import 'package:mathiz/models/matrix_history.dart';
 import 'package:mathiz/models/history_activity.dart';
 
-import 'package:mathiz/screens/matrix/widgets/matrix_configuration_card.dart';
 import 'package:mathiz/screens/matrix/widgets/matrix_grid_widget.dart';
-
 import 'package:mathiz/services/matrix_service.dart';
 import 'package:mathiz/services/history_service.dart';
 
 import "package:mathiz/widgets/app_bottom_navigation.dart";
-import 'package:mathiz/widgets/app_header.dart';
 
 import "package:mathiz/screens/matrix/widgets/matrix_input_card.dart";
 import "package:mathiz/screens/matrix/widgets/matrix_result_card.dart";
@@ -65,8 +60,6 @@ class _MatrixScreenState extends State<MatrixScreen> {
 
   /// Executa o cálculo escolhido
   Future<void> calculateResult() async {
-    print("[$selectedOperation]");
-
     if (selectedOperation.isEmpty) {
       return;
     }
@@ -135,8 +128,6 @@ class _MatrixScreenState extends State<MatrixScreen> {
           activityTitle = "Multiplicação de Matrizes";
           break;
       }
-
-      print(resultMatrix);
     });
 
     await HistoryService.save(
@@ -265,104 +256,6 @@ class _MatrixScreenState extends State<MatrixScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildMatricesArea() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-
-      child: Row(
-        children: [
-          /// MATRIZ A
-          MatrixGridWidget(
-            matrix: matrixA,
-
-            onValueChanged: (row, col, value) {
-              setState(() {
-                matrixA[row][col] = value;
-
-                print("A[$row][$col] = $value");
-              });
-            },
-          ),
-
-          const SizedBox(width: 16),
-
-          Icon(
-            selectedOperation == "Soma"
-                ? Icons.add
-                : selectedOperation == "Subtração"
-                ? Icons.remove
-                : selectedOperation == "Multiplicação"
-                ? Icons.close
-                : Icons.question_mark,
-            size: 32,
-          ),
-
-          const SizedBox(width: 16),
-
-          /// MATRIZ B
-          MatrixGridWidget(
-            matrix: matrixB,
-
-            onValueChanged: (row, col, value) {
-              setState(() {
-                matrixB[row][col] = value;
-
-                print("B[$row][$col] = $value");
-              });
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-
-          child: ElevatedButton.icon(
-            onPressed: calculateResult,
-            icon: const Icon(Icons.calculate),
-            label: const Text("Calcular"),
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        SizedBox(
-          width: double.infinity,
-
-          child: ElevatedButton.icon(
-            onPressed: clearMatrices,
-            icon: const Icon(Icons.refresh),
-            label: const Text("Limpar"),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildResultMatrix() {
-    if (resultMatrix.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      children: [
-        const Text(
-          "Resultado",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-
-        const SizedBox(height: 16),
-
-        MatrixGridWidget(matrix: resultMatrix, onValueChanged: (_, __, ___) {}),
-      ],
     );
   }
 }

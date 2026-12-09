@@ -6,7 +6,6 @@ import 'package:mathiz/core/theme/app_colors.dart';
 import 'package:mathiz/core/theme/app_text_styles.dart';
 
 class AppHeader extends StatelessWidget {
-  static const double _iconButtonSize = 40.0;
   static const double _logoSize = 28.0;
 
   final String title;

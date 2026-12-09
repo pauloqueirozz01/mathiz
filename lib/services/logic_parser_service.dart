@@ -1,3 +1,5 @@
+typedef ParsedExpression = bool Function(Map<String, bool> values);
+
 class LogicParserService {
   static List<String> extractVariables(String expression) {
     final regex = RegExp(r'[A-Z]');
@@ -13,80 +15,69 @@ class LogicParserService {
     return variables;
   }
 
-  static bool validateExpression(String expression) {
-    expression = expression.trim();
+  static bool validateExpression(String expression) =>
+      parse(expression) != null;
 
-    if (expression.isEmpty) {
-      return false;
+  static ParsedExpression? parse(String expression) {
+    final parser = _ExpressionParser(expression.replaceAll(RegExp(r'\s'), ''));
+    try {
+      final result = parser.parseExpression();
+      return parser.atEnd ? result : null;
+    } on FormatException {
+      return null;
     }
+  }
+}
 
-    if (!_hasBalancedParentheses(expression)) {
-      return false;
+class _ExpressionParser {
+  // Binary operators of equal precedence associate to the left.
+  static const _precedence = {'↔': 1, '→': 2, '∨': 3, '∧': 4};
+  static final _variable = RegExp(r'^[A-Z]$');
+
+  final String expression;
+  int _position = 0;
+
+  _ExpressionParser(this.expression);
+
+  bool get atEnd => _position == expression.length;
+  String get _current => atEnd ? '' : expression[_position];
+
+  ParsedExpression parseExpression([int minimumPrecedence = 1]) {
+    var result = _parseOperand();
+    while ((_precedence[_current] ?? 0) >= minimumPrecedence) {
+      final operator = expression[_position++];
+      final left = result;
+      final right = parseExpression(_precedence[operator]! + 1);
+      result = switch (operator) {
+        '↔' => (values) => left(values) == right(values),
+        '→' => (values) => !left(values) || right(values),
+        '∨' => (values) => left(values) || right(values),
+        '∧' => (values) => left(values) && right(values),
+        _ => throw StateError('Operador desconhecido: $operator'),
+      };
     }
-
-    final validChars = RegExp(r'^[A-Z\s¬∧∨→↔()]+$');
-
-    if (!validChars.hasMatch(expression)) {
-      return false;
-    }
-
-    expression = expression.replaceAll(' ', '');
-
-    // Não pode terminar com operador
-    if (RegExp(r'[¬∧∨→↔]$').hasMatch(expression)) {
-      return false;
-    }
-
-    // Não pode começar com operador binário
-    if (RegExp(r'^[∧∨→↔]').hasMatch(expression)) {
-      return false;
-    }
-
-    // Operadores binários repetidos
-    if (RegExp(r'[∧∨→↔]{2,}').hasMatch(expression)) {
-      return false;
-    }
-
-    // Parênteses vazios
-    if (expression.contains('()')) {
-      return false;
-    }
-
-    // Variável seguida de variável
-    if (RegExp(r'[A-Z]{2,}').hasMatch(expression)) {
-      return false;
-    }
-
-    // Variável seguida de (
-    if (RegExp(r'[A-Z]\(').hasMatch(expression)) {
-      return false;
-    }
-
-    // ) seguida de variável
-    if (RegExp(r'\)[A-Z]').hasMatch(expression)) {
-      return false;
-    }
-
-    // ) seguida de (
-    if (RegExp(r'\)\(').hasMatch(expression)) {
-      return false;
-    }
-
-    return true;
+    return result;
   }
 
-  static bool _hasBalancedParentheses(String expression) {
-    int open = 0;
-
-    for (final char in expression.split('')) {
-      if (char == '(') open++;
-      if (char == ')') open--;
-
-      if (open < 0) {
-        return false;
+  ParsedExpression _parseOperand() {
+    final token = _current;
+    if (_variable.hasMatch(token)) {
+      _position++;
+      return (values) => values[token] ?? false;
+    }
+    if (token == '¬') {
+      _position++;
+      final operand = _parseOperand();
+      return (values) => !operand(values);
+    }
+    if (token == '(') {
+      _position++;
+      final operand = parseExpression();
+      if (_current == ')') {
+        _position++;
+        return operand;
       }
     }
-
-    return open == 0;
+    throw FormatException('Expressão inválida', expression, _position);
   }
 }

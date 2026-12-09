@@ -39,7 +39,7 @@ class MatrixDimensionCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    value: rows,
+                    initialValue: rows,
                     decoration: const InputDecoration(labelText: "Linhas"),
                     items: List.generate(
                       3,
@@ -60,7 +60,7 @@ class MatrixDimensionCard extends StatelessWidget {
 
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    value: cols,
+                    initialValue: cols,
                     decoration: const InputDecoration(labelText: "Colunas"),
                     items: List.generate(
                       3,

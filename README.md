@@ -57,6 +57,16 @@ P ∧ Q
 (P ∨ Q) ∧ ¬R
 ```
 
+A ordem de precedência, da maior para a menor, é `¬`, `∧`, `∨`, `→` e `↔`.
+A negação se aplica ao operando seguinte. Operadores binários de mesma
+precedência agrupam da esquerda para a direita, inclusive a implicação.
+Assim, `¬P ∧ Q` significa `(¬P) ∧ Q` e `P → Q → R` significa
+`(P → Q) → R`. Use parênteses para mudar o agrupamento.
+
+Cada variável adicional dobra o número de linhas. O limite é de oito
+variáveis (256 linhas) por tabela para manter manejáveis a renderização
+da tabela completa e o tamanho de cada registro salvo no histórico.
+
 ---
 
 ## Histórico de Atividades

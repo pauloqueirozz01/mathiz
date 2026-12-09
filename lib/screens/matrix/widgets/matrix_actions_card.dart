@@ -32,7 +32,7 @@ class MatrixActionsCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
 
             DropdownButtonFormField<String>(
-              value: selectedOperation.isEmpty ? null : selectedOperation,
+              initialValue: selectedOperation.isEmpty ? null : selectedOperation,
 
               decoration: const InputDecoration(labelText: "Selecione"),
 

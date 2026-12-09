@@ -7,7 +7,6 @@ import 'package:mathiz/core/theme/app_text_styles.dart';
 import 'package:mathiz/models/history_activity.dart';
 import 'package:mathiz/services/history_service.dart';
 import 'package:mathiz/services/logic_classifier_service.dart';
-import 'package:mathiz/services/logic_evaluator_service.dart';
 import 'package:mathiz/services/logic_parser_service.dart';
 import 'package:mathiz/services/truth_table_service.dart';
 import 'package:mathiz/widgets/app_bottom_navigation.dart';
@@ -151,13 +150,13 @@ class _LogicScreenState extends State<LogicScreen> {
 
   Future<void> generateTable() async {
     final expression = expressionController.text.trim();
-    final expressionIsValid = LogicParserService.validateExpression(expression);
+    final parsedExpression = LogicParserService.parse(expression);
 
     setState(() {
-      isLastExpressionValid = expressionIsValid;
+      isLastExpressionValid = parsedExpression != null;
     });
 
-    if (!expressionIsValid) {
+    if (parsedExpression == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Expressão inválida')));
@@ -166,11 +165,23 @@ class _LogicScreenState extends State<LogicScreen> {
     }
 
     final extractedVariables = LogicParserService.extractVariables(expression);
+    if (extractedVariables.length > TruthTableService.maxVariables) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Limite de ${TruthTableService.maxVariables} variáveis '
+            '(${TruthTableService.maxRows} linhas).',
+          ),
+        ),
+      );
+      return;
+    }
+
     final generatedTable = TruthTableService.generateTable(extractedVariables);
     final calculatedResults = <bool>[];
 
     for (final row in generatedTable) {
-      calculatedResults.add(LogicEvaluatorService.evaluate(expression, row));
+      calculatedResults.add(parsedExpression(row));
     }
 
     final generatedClassification = LogicClassifierService.classify(

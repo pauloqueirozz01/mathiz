@@ -1,5 +1,14 @@
 class TruthTableService {
+  static const maxVariables = 8;
+  static const maxRows = 1 << maxVariables;
+
   static List<Map<String, bool>> generateTable(List<String> variables) {
+    RangeError.checkValueInInterval(
+      variables.length,
+      0,
+      maxVariables,
+      'variables.length',
+    );
     final totalRows = 1 << variables.length;
 
     List<Map<String, bool>> rows = [];

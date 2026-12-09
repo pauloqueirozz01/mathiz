@@ -6,7 +6,6 @@ import 'package:mathiz/services/history_service.dart';
 import 'package:mathiz/screens/history/widgets/history_card.dart';
 import 'package:mathiz/screens/history/widgets/history_empty_state.dart';
 import 'package:mathiz/screens/history/widgets/last_result_section.dart';
-import 'package:mathiz/widgets/academic_card.dart';
 
 import 'package:mathiz/widgets/app_bottom_navigation.dart';
 
@@ -107,34 +106,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ],
               ),
             ),
-    );
-  }
-
-  /// Card do último resultado
-  Widget _buildLastResultSection() {
-    return AcademicCard(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            const Text(
-              "Último Resultado",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 12),
-
-            Text(lastActivity!.title, style: const TextStyle(fontSize: 18)),
-
-            const SizedBox(height: 8),
-
-            Text(lastActivity!.result),
-          ],
-        ),
-      ),
     );
   }
 
